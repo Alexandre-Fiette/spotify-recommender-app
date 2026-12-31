@@ -24,7 +24,7 @@ st.set_page_config(page_title="Sidetrack, la voie d’à côté", page_icon="sta
                    initial_sidebar_state="collapsed")
 
 
-@st.cache_resource(show_spinner="Ouverture du catalogue…")
+@st.cache_resource(max_entries=1, show_spinner="Ouverture du catalogue…")
 def load(version: int):
     cat = catalog.load()
     cat.tracks["color"] = color.of_tracks(cat)
