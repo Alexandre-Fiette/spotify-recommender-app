@@ -1,12 +1,11 @@
 """Éléments d'interface partagés par les pages."""
 from __future__ import annotations
 
-from html import escape
+import random
+import re
 from urllib.parse import quote
 
 import streamlit as st
-
-from ..recommend import Recommendation
 
 
 def number(value: float) -> str:
@@ -33,28 +32,25 @@ def listen_links(title: str, artist: str) -> str:
     return f'<div class="listen" aria-label="Écouter ailleurs">{links}</div>'
 
 
-def reason(cat, rec: Recommendation) -> str:
-    """Phrase d'explication, en langage courant."""
-    seed = escape(cat.tracks.at[rec.because, "title"])
-    share = max(1, round(rec.share * 100))
-    text = f"<b>{share} %</b> des auditeurs de « {seed} » écoutent aussi ce titre"
-    if rec.lift >= 2:
-        text += f", {number(rec.lift)} fois plus que la moyenne"
-    text += "."
-    a, b = cat.tracks.at[rec.because, "bpm"], cat.tracks.at[rec.track, "bpm"]
-    if a == a and b == b and abs(a / b - 1) < 0.05:
-        text += f" Tempo proche : {b:.0f} battements par minute."
-    return text
+def short(text: str, size: int) -> str:
+    """Titre sans parenthèse ni invité, coupé proprement : assez court pour tenir dans une bulle."""
+    base = re.split(r"\s+(?:\(|\[|feat\.?\s|ft\.?\s|featuring\s)", text)[0] or text
+    if len(base) <= size:
+        return base
+    cut = base[: size - 1]
+    return (cut.rsplit(" ", 1)[0] if " " in cut else cut).rstrip(" ,-") + "…"
 
 
-def song(cat, i: int, why: str = "", share: float | None = None) -> str:
-    t = cat.tracks.loc[i]
-    html = f'<div class="song"><div class="t">{escape(t["title"])}</div><div class="a">{escape(t["artist"])}</div>'
-    if why:
-        html += f'<div class="why">{why}</div>'
-    if share is not None:
-        html += f'<div class="bar" aria-hidden="true"><i style="width:{min(100, share * 100):.0f}%"></i></div>'
-    return html + listen_links(t["title"], t["artist"]) + "</div>"
+def odds(share: float) -> tuple[int, int]:
+    """Traduit une part en personnes : 0,39 devient 8 sur 20, 0,02 devient 1 sur 50."""
+    return (round(share * 20), 20) if share >= 0.075 else (1, min(200, round(1 / max(share, 0.005))))
+
+
+def crowd(lit: int, total: int, color: str) -> str:
+    """Une foule où les personnes concernées sont en couleur."""
+    people = "".join(f'<i class="{"on" if k < lit else ""}" style="--d:{k * 25}ms"></i>' for k in range(total))
+    size = "" if total <= 20 else " small"
+    return f'<div class="crowd{size}" style="--c:{color}" role="img" aria-label="{lit} sur {total}">{people}</div>'
 
 
 def picker(cat, index, key: str, text: str, placeholder: str, on_pick, limit=6) -> None:
@@ -64,9 +60,14 @@ def picker(cat, index, key: str, text: str, placeholder: str, on_pick, limit=6) 
         return
     found = index.search(query, limit)
     if not found:
-        st.info(f"Rien trouvé pour « {plain(query)} ». Le catalogue garde les titres assez écoutés pour être comparés : "
-                "essaie un autre titre, ou le nom de l'artiste.")
+        st.info(f"Rien trouvé pour « {plain(query)} ». Essaie un autre titre, ou un artiste.")
         return
     with st.container(key=f"pick_{key}", gap="small"):
         for i in found:
             st.button(plain(label(cat, i)), key=f"{key}_{i}", width="stretch", on_click=on_pick, args=(i,))
+
+
+def surprise(cat) -> int:
+    """Un titre au hasard parmi les plus connus, hors chants de Noël."""
+    known = cat.tracks[~cat.tracks["festive"]].nlargest(1200, "users").index
+    return int(random.choice(known))
