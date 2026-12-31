@@ -35,6 +35,16 @@ def _select(i: int) -> None:
     st.session_state.update(picked=i, tapped=True)
 
 
+def _show_map(artist_id: int) -> None:
+    st.session_state.update(map_artist=artist_id, page="Carte")
+
+
+def _address(cat, seeds) -> str:
+    """Adresse de cette découverte, sans le détour interne de Streamlit Cloud (« /~/+/ »)."""
+    base = (st.context.url or "").split("?")[0].split("/~/")[0].rstrip("/")
+    return f"{base}/?t={','.join(cat.tracks.loc[seeds, 'mbid'])}"
+
+
 def _on_phone() -> bool:
     """Sur téléphone, la fiche s'ouvre par-dessus : sous les bulles, elle serait hors de l'écran."""
     return "Mobi" in (st.context.headers.get("User-Agent") or "")
@@ -89,7 +99,7 @@ def render(cat, index) -> None:
     st.html('<div class="hero"><h1>Un titre que tu aimes, huit à découvrir.</h1>'
             "<p>Ceux que les mêmes personnes écoutent aussi.</p></div>")
     parts.picker(cat, index, "seed", "Ton titre ou ton artiste", "Stromae, Billie Jean, Radiohead…", _choose)
-    with st.container(horizontal=True, gap="small", vertical_alignment="center"):
+    with st.container(key="controls", horizontal=True, gap="small", vertical_alignment="center"):
         st.button("Hasard", key="lucky", icon=":material/shuffle:", on_click=lambda: _choose(parts.surprise(cat)))
         level = st.segmented_control("Quels titres ?", list(LEVELS), default="Tous", key="level", required=True,
                                      label_visibility="collapsed")
@@ -108,7 +118,10 @@ def render(cat, index) -> None:
     left, right = (st.container(), None) if phone else st.columns([3, 2], vertical_alignment="center")
     with left:
         _orbit(cat, seeds, recs, None if phone else picked.track)
-        st.caption("Ton titre est au centre. Touche une autre bulle : plus elle est grosse, plus elle est proche.", text_alignment="center")
+        st.caption("Touche une bulle. Grosse bulle : titre très proche. Même couleur : publics qui se ressemblent.", text_alignment="center")
+        with st.container(horizontal=True, horizontal_alignment="center"):
+            st.button("Voir ces couleurs sur la carte", key="to_map", type="tertiary", icon=":material/map:", on_click=_show_map,
+                      args=(int(cat.tracks.at[seeds[0], "artist_id"]),))
     if right:
         with right:
             _panel(cat, picked)
@@ -121,5 +134,8 @@ def render(cat, index) -> None:
                 st.button(parts.plain(parts.label(cat, s)), key=f"seed_{s}", icon=":material/close:", on_click=_remove, args=(s,), help="Retirer")
         if len(seeds) < MAX_SEEDS:
             parts.picker(cat, index, "mix", "Ajouter un titre", "Titre ou artiste", _mix, limit=4)
-    with st.expander("Copier la liste", icon=":material/content_copy:"):
+    with st.expander("Partager", icon=":material/ios_share:"):
+        st.write("Le lien vers cette découverte :")
+        st.code(_address(cat, seeds), language=None, wrap_lines=True)
+        st.write("La liste des titres :")
         st.code("\n".join(parts.label(cat, r.track).replace(" — ", " - ") for r in recs), language=None, wrap_lines=True)

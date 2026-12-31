@@ -12,6 +12,7 @@ from . import parts
 from .style import CORAL
 
 CHOSEN = "Voisins par écoutes (retenue)"
+HITS = "Voisins, avec plus de tubes"
 
 
 def pct(value: float, digits=0) -> str:
@@ -68,22 +69,18 @@ et {parts.number(m["artists"])} artistes. Il réduit le poids des tubes que tout
 {parts.number(best["users"])} personnes jamais utilisées pour les réglages, à partir d’un seul titre. Seuls comptent les titres écoutés pour la
 première fois dans nos données.
 
-**Le choix.** Deux méthodes plus complexes font à peine mieux ({pct(test["Hybride"]["hit"], 1)} pour l’hybride, contre {pct(best["hit"], 1)}).
-La plus simple est gardée : elle s’explique en une phrase et propose des titres plus variés.
+**Le choix.** Sidetrack pourrait viser plus juste en proposant plus de tubes : {pct(test[HITS]["hit"], 1)} de réussite, mais
+{pct(test[HITS]["famous"])} de ses propositions seraient parmi les 500 titres les plus écoutés. Avec le réglage choisi, c’est
+{pct(best["hit"], 1)} de réussite et {pct(best["famous"])} de tubes. Deviner un tube est facile, mais ce n’est pas une découverte.
 
 **Et le son ?** Un second test compare avec le tempo et le rythme seuls : {pct(sound["Son seul"]["hit"], 1)} de réussite, contre
 {pct(sound[CHOSEN]["hit"])} avec les auditeurs. Il n’utilise que trois mesures sonores : il ne prouve pas que le son est inutile.
 """)
-        rows = [{"Méthode": n, "Au moins un succès": f"{pct(v['hit'], 1)}", "Precision@10": f"{pct(v['precision'], 2)}",
-                 "Recall@10": f"{pct(v['recall'], 2)}", "NDCG@10": f"{v['ndcg']:.4f}",
-                 "Intervalle NDCG": f"{v['ndcg_low']:.4f} à {v['ndcg_high']:.4f}", "Couverture": f"{pct(v['coverage'], 1)}",
-                 "Nouveauté": f"{v['novelty']:.1f}"} for n, v in sorted(test.items(), key=lambda x: -x[1]["ndcg"])]
+        rows = [{"Méthode": n, "Au moins un titre juste": pct(v["hit"], 1), "Titres justes sur 100 proposés": f"{v['precision'] * 100:.1f}".replace(".", ","),
+                 "Part de tubes": pct(v["famous"]), "Part du catalogue proposée": pct(v["coverage"])}
+                for n, v in sorted(test.items(), key=lambda x: -x[1]["hit"])]
         st.dataframe(rows, hide_index=True)
-        st.markdown("""
-- **Precision, recall, NDCG** mesurent si on retrouve ce que la personne a écouté. Une belle découverte jamais écoutée compte comme une erreur.
-- **Couverture** : la part du catalogue recommandée au moins une fois. Le hasard y est excellent, donc ce n’est pas une preuve de qualité.
-- **Nouveauté** : plus le chiffre est haut, moins les titres sont connus. Peu connu ne veut pas dire pertinent.
-""")
+        st.markdown("Une belle découverte que la personne n’a pas écoutée pendant ces cinq jours compte comme une erreur.")
         st.markdown(f"""
 **Les limites.**
 

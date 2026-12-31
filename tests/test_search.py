@@ -6,7 +6,8 @@ def names(cat, found, column="artist"):
 
 
 @pytest.mark.parametrize("query, artist", [
-    ("queen", "Queen"), ("Beyonce", "Beyoncé"), ("angele", "Angèle"), ("jul", "JuL"), ("daft pnuk", "Daft Punk"), ("radiohed", "Radiohead"),
+    ("queen", "Queen"), ("pink", "P!nk"), ("p!nk", "P!nk"), ("Beyonce", "Beyoncé"), ("angele", "Angèle"), ("jul", "JuL"), ("daft pnuk", "Daft Punk"),
+    ("radiohed", "Radiohead"),
 ])
 def test_exact_artist_comes_first(cat, index, query, artist):
     assert names(cat, index.search(query, 3))[0].lower() == artist.lower()

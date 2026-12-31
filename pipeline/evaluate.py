@@ -79,6 +79,8 @@ def prepare(work, cut, end, fold, seeds_per_user=3, max_users=4000, seed=0, only
 
 def measure(recs, data, pop, n_users):
     disc = 1 / np.log2(np.arange(2, K + 2))
+    famous = np.zeros(len(pop) + 1, bool)  # la dernière case sert aux places vides (-1)
+    famous[np.argsort(-pop)[:500]] = True
     rows, artists = [], data["artists"]
     for (u, _), rec in zip(data["queries"], recs):
         rec = rec[rec >= 0]
@@ -95,6 +97,7 @@ def measure(recs, data, pop, n_users):
     means = [values[boot.integers(0, len(values), len(values))].mean() for _ in range(500)]
     out["ndcg_low"], out["ndcg_high"] = map(float, np.quantile(means, [0.025, 0.975]))
     out["coverage"] = float(len(np.unique(recs[recs >= 0])) / len(pop))
+    out["famous"] = float(famous[recs[recs >= 0]].mean())  # part des 500 titres les plus écoutés
     out["users"] = len(frame)
     return out, frame
 
@@ -153,8 +156,8 @@ def audio(work, catalog):
     return lambda common, wpop, pop, idx, vec, artists, rng: -((x[idx][:, None, :] - x[None, :, :]) ** 2).sum(2)
 
 
-CHOSEN = {"Voisins par écoutes (retenue)": cos(10, 0.3)}
-OTHERS = {"Représentations apprises": svd(256, 0.4), "Hybride": hybrid(10, 0.2, 256, 0.4)}
+CHOSEN = {"Voisins par écoutes (retenue)": cos(30, 0.6)}
+OTHERS = {"Voisins, avec plus de tubes": cos(10, 0.3), "Représentations apprises": svd(256, 0.4), "Hybride": hybrid(10, 0.2, 256, 0.4)}
 
 if __name__ == "__main__":
     work, mode = sys.argv[1], sys.argv[2]
@@ -164,6 +167,10 @@ if __name__ == "__main__":
         configs |= {f"svd {d} b={b}": svd(d, b) for d in (64, 256) for b in (0.1, 0.2, 0.3, 0.4)}
         configs |= {f"hybride a={a} b={b}": hybrid(10, a, 256, b) for a in (0.2, 0.3) for b in (0.3, 0.4)}
         dims = (64, 256)
+    elif mode == "tubes":  # poids des tubes : combien de justesse perd-on pour proposer des titres moins évidents ?
+        data = prepare(work, *VALIDATION, max_users=1200)
+        configs = {f"cos s={s} a={a}": cos(s, a) for s in (10, 30) for a in (0.3, 0.5, 0.6, 0.7, 0.8, 0.9)}
+        dims = ()
     else:  # résultat final, sur l'autre moitié et une période jamais vue
         only = pd.read_parquet(f"{work}/tempo.parquet")["track"].to_numpy() if mode == "audio" else None
         data = prepare(work, *TEST, max_users=1500 if only is None else 700, only=only)
@@ -176,7 +183,7 @@ if __name__ == "__main__":
     json.dump({n: m for n, (m, _) in results.items()}, open(f"{work}/{mode}.json", "w"), indent=1, ensure_ascii=False)
     if mode == "test":
         chosen = results["Voisins par écoutes (retenue)"][1]["ndcg"]
-        for name in ("Hybride", "Représentations apprises", "Même artiste, puis popularité"):
+        for name in ("Hybride", "Voisins, avec plus de tubes", "Représentations apprises", "Même artiste, puis popularité"):
             gap = (chosen - results[name][1]["ndcg"]).to_numpy()
             rng = np.random.default_rng(2)
             boot = [gap[rng.integers(0, len(gap), len(gap))].mean() for _ in range(1000)]

@@ -1,7 +1,6 @@
 """Recommandations, explications et parcours, à partir des voisins calculés à l'avance."""
 from __future__ import annotations
 
-import heapq
 import re
 from dataclasses import dataclass
 
@@ -69,44 +68,46 @@ def recommend(cat: Catalog, seeds: list[int], n=10, discovery=0.0, per_artist=2,
 
 
 def _explain(cat, seeds, track, score, users) -> Recommendation:
-    best = max(seeds, key=lambda s: _link(cat, s, track)[0])
-    _, common = _link(cat, best, track)
+    best = max(seeds, key=lambda s: link(cat, s, track)[0])
+    _, common = link(cat, best, track)
     share = common / users[best]
     return Recommendation(track, score, best, share, share / (users[track] / cat.meta["listeners"]))
 
 
-def _link(cat: Catalog, a: int, b: int) -> tuple[float, int]:
+def link(cat: Catalog, a: int, b: int) -> tuple[float, int]:
     spot = np.flatnonzero(cat.neighbors[a] == b)
     return (float(cat.scores[a][spot[0]]), int(cat.common[a][spot[0]])) if len(spot) else (0.0, 0)
 
 
-def path(cat: Catalog, start: int, end: int, width=25) -> list[int]:
-    """Chemin le plus naturel entre deux titres : chaque étape passe par l'un des `width` plus proches voisins.
+def path(cat: Catalog, start: int, end: int, longest=8) -> list[int]:
+    """Chemin le plus naturel entre deux titres, en `longest` titres au plus : chaque étape passe par un proche voisin.
 
     Le saut direct est interdit (un trajet sans étape n'apprend rien) et rester chez le même artiste coûte plus cher.
     """
     if start == end:
         return [start]
-    artists = cat.tracks["artist_id"].to_numpy()
-    festive = cat.tracks["festive"].to_numpy()
-    dist, before, done = {start: 0.0}, {}, set()
-    heap = [(0.0, start)]
-    while heap:
-        d, node = heapq.heappop(heap)
-        if node in done:
-            continue
-        if node == end:
-            steps = [end]
-            while steps[-1] != start:
-                steps.append(before[steps[-1]])
-            return steps[::-1]
-        done.add(node)
-        for rank, nxt in enumerate(cat.neighbors[node][:width]):
-            nxt = int(nxt)
-            if nxt < 0 or nxt in done or (node == start and nxt == end) or (festive[nxt] and nxt != end):
-                continue
-            cost = d + 0.4 + 4 * rank / width + 1.5 * (artists[nxt] == artists[node])
-            if cost < dist.get(nxt, np.inf):
-                dist[nxt], before[nxt] = cost, node
-                heapq.heappush(heap, (cost, nxt))
-    return []
+    return _path(cat, start, end, longest, 25) or _path(cat, start, end, longest, cat.neighbors.shape[1])
+
+
+def _path(cat, start, end, longest, width) -> list[int]:
+    """Un tour par étape : `best[n]` retient le coût du meilleur chemin de n sauts vers chaque titre."""
+    near = cat.neighbors[:, :width]
+    artists, festive = cat.tracks["artist_id"].to_numpy(), cat.tracks["festive"].to_numpy()
+    cost = 0.4 + 4 * np.arange(width) / 25 + 1.5 * (artists[near] == artists[:, None])
+    cost[(near < 0) | (festive[near] & (near != end))] = np.inf
+    cost[start, near[start] == end] = np.inf
+    best = [np.full(len(cat), np.inf)]
+    best[0][start] = 0
+    for _ in range(longest - 1):
+        reached = np.flatnonzero(np.isfinite(best[-1]))
+        nxt = np.full(len(cat), np.inf)
+        np.minimum.at(nxt, near[reached].ravel(), (best[-1][reached, None] + cost[reached]).ravel())
+        best.append(nxt)
+    n = int(np.argmin([layer[end] for layer in best]))
+    if not np.isfinite(best[n][end]):
+        return []
+    steps = [end]
+    for layer in best[n - 1::-1] if n else []:
+        rows, cols = np.nonzero(near == steps[-1])
+        steps.append(int(rows[np.argmin(layer[rows] + cost[rows, cols])]))
+    return steps[::-1]

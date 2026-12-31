@@ -24,7 +24,7 @@ _DASH = re.compile(r"\s+[-–—/]\s+(.+)$")
 
 def fold(text: str) -> str:
     """Minuscules, sans accents ni ponctuation : « Beyoncé » devient « beyonce »."""
-    text = str(text).replace("$", "s").replace("’", "'").replace("ø", "o").replace("Ø", "O")
+    text = re.sub(r"(?<=\w)!(?=\w)", "i", str(text)).replace("$", "s").replace("’", "'").replace("ø", "o").replace("Ø", "O")
     text = text.replace("œ", "oe").replace("æ", "ae").replace("ß", "ss")
     text = unicodedata.normalize("NFKD", text)
     text = "".join(c for c in text if not unicodedata.combining(c)).casefold()
