@@ -1,24 +1,38 @@
 """Sidetrack : point d'entrée Streamlit."""
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-from sidetrack import catalog, color
-from sidetrack.search import SearchIndex
-from sidetrack.ui import chart_map, discover, journey, method
-from sidetrack.ui.style import CSS, LOGO
+# Streamlit Cloud garde les anciens modules en mémoire après une mise à jour : on les oublie dès que les fichiers changent.
+ROOT = Path(__file__).parent
+VERSION = max(f.stat().st_mtime_ns for d in ("sidetrack", "data") for f in (ROOT / d).rglob("*") if f.suffix != ".pyc" and f.is_file())
+if "sidetrack" in sys.modules and getattr(sys.modules["sidetrack"], "VERSION", None) != VERSION:
+    for name in [m for m in sys.modules if m.split(".")[0] == "sidetrack"]:
+        sys.modules.pop(name, None)
+
+import sidetrack  # noqa: E402
+
+sidetrack.VERSION = VERSION
+
+from sidetrack import catalog, color  # noqa: E402
+from sidetrack.search import SearchIndex  # noqa: E402
+from sidetrack.ui import chart_map, discover, journey, method  # noqa: E402
+from sidetrack.ui.style import CSS, LOGO  # noqa: E402
 
 st.set_page_config(page_title="Sidetrack, la voie d’à côté", page_icon="static/icon.png", layout="centered",
                    initial_sidebar_state="collapsed")
 
 
 @st.cache_resource(show_spinner="Ouverture du catalogue…")
-def load():
+def load(version: int):
     cat = catalog.load()
     cat.tracks["color"] = color.of_tracks(cat)
     cat.artists["color"] = color.of_artists(cat.artists)
     return cat, SearchIndex(cat.tracks)
 
 
-cat, index = load()
+cat, index = load(VERSION)
 PAGES = {"Découvrir": discover, "Carte": chart_map, "Trajet": journey, "Méthode": method}
 
 
