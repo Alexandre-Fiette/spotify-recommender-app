@@ -60,3 +60,11 @@ def test_no_personal_data_and_minimum_audience(cat):
     assert not {"user_id", "user", "listener"} & set(cat.tracks.columns)
     assert cat.tracks["users"].min() >= cat.meta["min_users"]
     assert cat.common[cat.neighbors >= 0].min() >= cat.meta["min_common"]
+
+
+def test_other_artists_only(cat, index, sample):
+    for seed in sample[:150]:
+        found = [r.track for r in recommend(cat, [seed], n=8, other_artists=True)]
+        assert cat.tracks.at[seed, "artist_id"] not in set(cat.tracks.loc[found, "artist_id"])
+    seed = index.search("starboy the weeknd", 1)[0]
+    assert not cat.tracks.loc[[r.track for r in recommend(cat, [seed], n=30, other_artists=True)], "artist"].str.contains("Weeknd").any()

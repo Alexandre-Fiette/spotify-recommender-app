@@ -47,3 +47,20 @@ def test_surprise(app, page, key):
     app.run()
     app.button(key=key).click().run()
     assert not app.exception
+
+
+def test_without_the_same_artist_stays_on(app):
+    app.toggle(key="others").set_value(True).run()
+    assert not app.exception and app.toggle(key="others").label == "Sans Daft Punk"
+    assert not any("Daft Punk" in b.label for b in app.button if (b.key or "").startswith("bub_") and b.key != "bub_center")
+    app.button(key="lucky").click().run()
+    assert app.toggle(key="others").value and not app.exception
+
+
+def test_map_leads_back_to_songs(app):
+    app.session_state["page"] = "Carte"
+    app.session_state["map_artist"] = 2
+    app.run()
+    app.button(key="map_go").click().run()
+    assert not app.exception and app.session_state["page"] == "Découvrir"
+    assert "Radiohead" in app.button(key="bub_center").label

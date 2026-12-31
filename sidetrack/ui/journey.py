@@ -29,7 +29,7 @@ def render(cat, index) -> None:
     st.write("Choisis deux titres qui n’ont rien à voir. Sidetrack trouve le chemin.")
     for column, name, text in zip(st.columns(2), ("start", "end"), ("Départ", "Arrivée")):
         with column:
-            parts.picker(cat, index, name, text, parts.label(cat, st.session_state[name]), _set(name), limit=4)
+            parts.picker(cat, index, name, f"{text} : **{parts.plain(parts.label(cat, st.session_state[name]))}**", "Changer de titre", _set(name), limit=4)
     st.button("Surprends-moi", key="lucky_path", icon=":material/shuffle:", on_click=_shuffle, args=(cat,))
     start, end = st.session_state["start"], st.session_state["end"]
     if start == end:

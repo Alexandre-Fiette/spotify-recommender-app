@@ -21,6 +21,12 @@ def _pick(cat):
     return pick
 
 
+def _discover(cat, artist_id: int) -> None:
+    """Ouvre « Découvrir » sur le titre le plus écouté de cet artiste."""
+    best = int(cat.tracks.loc[cat.tracks["artist_id"] == artist_id, "users"].idxmax())
+    st.session_state.update(seeds=[best], example=False, picked=None, page="Découvrir")
+
+
 def _reset() -> None:
     st.session_state["map_artist"] = None
 
@@ -101,6 +107,8 @@ def render(cat, index) -> None:
         me = cat.artists.loc[focus]
         close = cat.artists.set_index("artist_id")["artist"].reindex(me["near"]).dropna()
         st.markdown(f"Le public de **{parts.plain(me['artist'])}** écoute aussi {parts.plain(', '.join(close[:5]))}.")
-        st.button("Toute la carte", on_click=_reset, icon=":material/zoom_out_map:")
+        with st.container(horizontal=True, gap="small"):
+            st.button("Partir de cet artiste", key="map_go", on_click=_discover, args=(cat, int(me["artist_id"])), icon=":material/alt_route:")
+            st.button("Toute la carte", on_click=_reset, icon=":material/zoom_out_map:")
     st.plotly_chart(figure(cat, focus), width="stretch", key="map", config={"displayModeBar": False, "scrollZoom": False},
                     on_select=lambda: _tap(cat), selection_mode="points")
