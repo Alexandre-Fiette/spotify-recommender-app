@@ -1,7 +1,7 @@
 """Sidetrack : point d'entrée Streamlit."""
 import streamlit as st
 
-from sidetrack import catalog
+from sidetrack import catalog, color
 from sidetrack.search import SearchIndex
 from sidetrack.ui import chart_map, discover, journey, method
 from sidetrack.ui.style import CSS, LOGO
@@ -13,6 +13,8 @@ st.set_page_config(page_title="Sidetrack, la voie d’à côté", page_icon="sta
 @st.cache_resource(show_spinner="Ouverture du catalogue…")
 def load():
     cat = catalog.load()
+    cat.tracks["color"] = color.of_tracks(cat)
+    cat.artists["color"] = color.of_artists(cat.artists)
     return cat, SearchIndex(cat.tracks)
 
 
@@ -43,5 +45,4 @@ if st.session_state["seeds"] and not st.session_state["example"]:
 elif "t" in st.query_params:
     del st.query_params["t"]
 
-st.html('<div class="foot">Sidetrack, un projet d’Alexandre Fiette. Écoutes et titres : ListenBrainz et MusicBrainz (CC0). '
-        "Projet indépendant, sans lien avec les services d’écoute cités.</div>")
+st.html('<div class="foot">Sidetrack, un projet d’Alexandre Fiette. Données libres de ListenBrainz et MusicBrainz.</div>')

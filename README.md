@@ -5,12 +5,12 @@ Pars d'un titre que tu aimes, prends la voie d'à côté. Sidetrack recommande d
 **[Ouvrir l'application](https://spotify-recommender-app-wxoz8el82yatut4d8cridg.streamlit.app/)**
 
 ![Accueil sur ordinateur](docs/accueil.png)
-![Découvrir, carte et trajet sur téléphone](docs/telephone.png)
+![Découvrir, fiche d'un titre, carte, trajet et méthode sur téléphone](docs/telephone.png)
 
 ## Ce qu'on peut faire
 
-- **Découvrir** : partir d'un ou plusieurs titres, puis doser l'envie de découverte. La recherche accepte les accents oubliés et les fautes. La liste se copie et se partage par lien.
-- **Carte** : explorer 3 000 artistes, placés selon les auditeurs qu'ils partagent.
+- **Découvrir** : un titre au centre, huit titres proches autour. On touche une bulle pour voir combien de personnes écoutent les deux. On peut mélanger plusieurs titres, demander des titres moins connus ou tirer au hasard.
+- **Carte** : 3 000 artistes, placés et colorés selon le public qu'ils partagent.
 - **Trajet** : relier deux titres très différents, étape par étape.
 - **Méthode** : comprendre le calcul, ses résultats et ses limites.
 
