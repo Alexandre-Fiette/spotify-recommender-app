@@ -13,6 +13,7 @@ h1, h2, h3 {{ letter-spacing: -0.02em; text-wrap: balance; }}
 .brand {{ display: flex; align-items: center; gap: .6rem; font: 700 1.25rem 'Bricolage Grotesque', sans-serif; color: {INK}; }}
 .brand img {{ width: 2rem; height: 2rem; flex: none; }}
 .hero h1 {{ font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(2.1rem, 7vw, 3.7rem); line-height: 1.02; font-weight: 700; margin: 0; padding: .5rem 0 0; }}
+.hero p {{ color: {MUTED}; font-size: 1.05rem; line-height: 1.4; margin: .5rem 0 0; }}
 .listen {{ display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; font-size: .9rem; }}
 .listen a {{ display: inline-flex; align-items: center; min-height: 44px; color: {AMBER}; text-decoration: none; border: 1px solid {LINE}; border-radius: 99px; padding: 0 .95rem; }}
 [class*="st-key-pick_"] button, [class*="st-key-pick_"] button div {{ justify-content: flex-start; text-align: left; }}

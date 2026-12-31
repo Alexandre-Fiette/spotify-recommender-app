@@ -49,7 +49,7 @@ def render(cat, index) -> None:
     st.html('<p class="say">Les deux titres plaisent aux mêmes gens. Si tu aimes l’un, tu as de bonnes chances d’aimer l’autre.</p>')
 
     st.subheader("Est-ce que ça marche ?", anchor=False)
-    st.write("On a proposé dix titres à partir d’un seul, sans regarder la suite. Combien de personnes ont vraiment écouté au moins un des dix dans les cinq jours ?")
+    st.write("À partir d’un titre écouté par une personne, on lui en devine dix. Combien de fois en écoute-t-elle au moins un dans les cinq jours ?")
     st.html(_score(test))
 
     st.subheader("Ce qu’il ne sait pas faire", anchor=False)

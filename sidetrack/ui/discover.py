@@ -5,12 +5,12 @@ from html import escape
 
 import streamlit as st
 
-from ..recommend import recommend
+from ..recommend import lead_artist, recommend
 from . import parts
 from .style import INK
 
 MAX_SEEDS = 5
-LEVELS = {"Proches": 0.0, "Moins connus": 0.8}
+LEVELS = {"Tous": 0.0, "Moins connus": 0.8}
 # Place de chaque bulle (% de la largeur, % de la hauteur), de la plus proche à la moins proche.
 SPOTS = [(83, 45), (17, 54), (52, 14), (47, 86), (83, 14), (17, 86), (17, 21), (83, 79)]
 SIZES = [104, 102, 98, 96, 92, 90, 88, 86]
@@ -75,7 +75,7 @@ def _panel(cat, rec) -> None:
             {parts.listen_links(t["title"], t["artist"])}</div>""")
         with st.container(horizontal=True, gap="small"):
             go = st.button("Partir de ce titre", key="go", icon=":material/alt_route:", on_click=_choose, args=(rec.track,), type="primary")
-            add = st.button("Ajouter au mélange", key="add", icon=":material/add:", on_click=_mix, args=(rec.track,))
+            add = st.button("Combiner avec mon titre", key="add", icon=":material/add:", on_click=_mix, args=(rec.track,))
     if go or add:
         st.rerun()  # referme la fiche du téléphone
 
@@ -86,17 +86,20 @@ def _sheet(cat, rec) -> None:
 
 
 def render(cat, index) -> None:
-    st.html('<div class="hero"><h1>Un titre que tu aimes, huit à découvrir.</h1></div>')
+    st.html('<div class="hero"><h1>Un titre que tu aimes, huit à découvrir.</h1>'
+            "<p>Ceux que les mêmes personnes écoutent aussi.</p></div>")
     parts.picker(cat, index, "seed", "Ton titre ou ton artiste", "Stromae, Billie Jean, Radiohead…", _choose)
     with st.container(horizontal=True, gap="small", vertical_alignment="center"):
         st.button("Hasard", key="lucky", icon=":material/shuffle:", on_click=lambda: _choose(parts.surprise(cat)))
-        level = st.segmented_control("Quels titres ?", list(LEVELS), default="Proches", key="level", required=True,
+        level = st.segmented_control("Quels titres ?", list(LEVELS), default="Tous", key="level", required=True,
                                      label_visibility="collapsed")
     seeds = st.session_state["seeds"]
     if not seeds:
         st.info("Cherche un titre pour commencer.")
         return
-    recs = recommend(cat, seeds, n=8, discovery=LEVELS[level])
+    names = list(dict.fromkeys(lead_artist(cat, s) for s in seeds))
+    others = st.toggle(f"Sans {parts.plain(parts.short(names[0], 28))}" if len(names) == 1 else "Sans ces artistes", key="others")
+    recs = recommend(cat, seeds, n=8, discovery=LEVELS[level], other_artists=others)
     if not recs:
         st.warning("Pas assez de monde écoute ce titre. Essaies-en un autre.")
         return
@@ -105,14 +108,14 @@ def render(cat, index) -> None:
     left, right = (st.container(), None) if phone else st.columns([3, 2], vertical_alignment="center")
     with left:
         _orbit(cat, seeds, recs, None if phone else picked.track)
-        st.caption("Touche une bulle. Plus elle est grosse, plus le titre est proche.", text_alignment="center")
+        st.caption("Ton titre est au centre. Touche une autre bulle : plus elle est grosse, plus elle est proche.", text_alignment="center")
     if right:
         with right:
             _panel(cat, picked)
     elif tapped:
         _sheet(cat, picked)
 
-    with st.expander("Mélanger plusieurs titres", icon=":material/library_add:", expanded=len(seeds) > 1):
+    with st.expander("Combiner plusieurs titres", icon=":material/library_add:", expanded=len(seeds) > 1):
         with st.container(key="seeds", horizontal=True, gap="small"):
             for s in seeds:
                 st.button(parts.plain(parts.label(cat, s)), key=f"seed_{s}", icon=":material/close:", on_click=_remove, args=(s,), help="Retirer")

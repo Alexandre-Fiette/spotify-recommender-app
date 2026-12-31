@@ -9,7 +9,7 @@ Pars d'un titre que tu aimes, prends la voie d'à côté. Sidetrack recommande d
 
 ## Ce qu'on peut faire
 
-- **Découvrir** : un titre au centre, huit titres proches autour. On touche une bulle pour voir combien de personnes écoutent les deux. On peut mélanger plusieurs titres, demander des titres moins connus ou tirer au hasard.
+- **Découvrir** : un titre au centre, huit titres proches autour. On touche une bulle pour voir combien de personnes écoutent les deux. On peut combiner plusieurs titres, retirer l'artiste de départ, demander des titres moins connus ou tirer au hasard.
 - **Carte** : 3 000 artistes, placés et colorés selon le public qu'ils partagent.
 - **Trajet** : relier deux titres très différents, étape par étape.
 - **Méthode** : comprendre le calcul, ses résultats et ses limites.
