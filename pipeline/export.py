@@ -23,7 +23,7 @@ from sidetrack.text import fold  # noqa: E402
 # Un titre entre au catalogue s'il a 100 auditeurs, ou s'il est l'un des 10 plus écoutés de son artiste
 # avec au moins 25 auditeurs : sans cette seconde règle, les scènes moins représentées disparaissent.
 MIN_USERS, MIN_TOP, TOP, MIN_COMMON, DEPTH, PER_ARTIST, CAP = 100, 25, 10, 5, 50, 4, 6000
-SHRINK, ALPHA = 10, 0.3
+SHRINK, ALPHA = 30, 0.6  # ALPHA plus haut : moins de tubes
 MAP_SIZE = 3000
 
 

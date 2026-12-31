@@ -30,7 +30,7 @@ h1, h2, h3 {{ letter-spacing: -0.02em; text-wrap: balance; }}
 .st-key-orbit button:hover, .st-key-orbit button:focus, .st-key-orbit button:active {{ background: var(--c); color: {BG}; filter: brightness(1.12); }}
 .st-key-orbit button:focus-visible {{ outline: 3px solid {INK}; outline-offset: 3px; }}
 .st-key-orbit button p {{ font-size: .75rem; line-height: 1.12; font-weight: 700; overflow-wrap: anywhere; }}
-.st-key-orbit button p em {{ display: block; font-style: normal; font-weight: 500; font-size: .69rem; margin-top: .15rem; }}
+.st-key-orbit button p em {{ display: block; font-style: normal; font-weight: 500; font-size: .73rem; margin-top: .15rem; }}
 .panel {{ display: grid; gap: .2rem; }}
 .panel .t {{ font: 700 1.5rem/1.15 'Bricolage Grotesque', sans-serif; color: {INK}; overflow-wrap: anywhere; }}
 .panel .a {{ color: {MUTED}; }}
@@ -55,6 +55,8 @@ h1, h2, h3 {{ letter-spacing: -0.02em; text-wrap: balance; }}
 .line li:not(:last-child)::before {{ content: ""; position: absolute; left: 1.5rem; top: 1.75rem; bottom: -1.75rem; width: .5rem; background: linear-gradient(var(--c), var(--n)); }}
 .line .t {{ font: 700 1.25rem/1.2 'Bricolage Grotesque', sans-serif; color: {INK}; overflow-wrap: anywhere; }}
 .line .a {{ color: {MUTED}; }}
+.line .hop {{ color: {MUTED}; font-size: .92rem; padding-bottom: 1.3rem; }}
+.line .hop b {{ color: var(--c); }}
 .line summary {{ display: inline-flex; align-items: center; min-height: 44px; color: {AMBER}; cursor: pointer; font-size: .92rem; }}
 .line summary::after {{ content: "+"; margin-left: .4rem; }}
 .line details[open] summary::after {{ content: "−"; }}
@@ -69,7 +71,7 @@ h1, h2, h3 {{ letter-spacing: -0.02em; text-wrap: balance; }}
 .score s {{ grid-column: 1 / -1; height: 1.1rem; border-radius: .4rem; background: var(--c); width: max(4px, var(--v)); transform-origin: left; animation: grow .8s cubic-bezier(.2,.8,.2,1) both; }}
 @media (min-width: 960px) {{ .stMain .st-key-orbit {{ height: 540px !important; }} .st-key-orbit [class*="st-key-bub_"] {{ --k: 1.25; }}
   .st-key-orbit button p {{ font-size: .95rem; }} .st-key-orbit button p em {{ font-size: .82rem; }} }}
-@media (max-width: 359px) {{ .st-key-page button {{ padding: 0 .55rem; }} .st-key-orbit [class*="st-key-bub_"] {{ --k: .86; }} .st-key-orbit button p {{ font-size: .69rem; }} }}
+@media (max-width: 359px) {{ .st-key-controls {{ gap: .4rem !important; }} .st-key-controls button {{ padding: 0 .5rem; }} .st-key-page button {{ padding: 0 .55rem; }} .st-key-orbit [class*="st-key-bub_"] {{ --k: .86; }} .st-key-orbit button p {{ font-size: .69rem; }} }}
 .st-key-go button, .st-key-go button:hover, .st-key-go button:active, .st-key-go button:focus {{ color: {BG}; }}
 .st-key-go button p {{ font-weight: 600; }}
 .foot {{ color: {MUTED}; font-size: .85rem; border-top: 1px solid {LINE}; margin-top: 2rem; padding-top: 1rem; line-height: 1.6; }}

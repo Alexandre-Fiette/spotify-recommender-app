@@ -68,3 +68,11 @@ def test_other_artists_only(cat, index, sample):
         assert cat.tracks.at[seed, "artist_id"] not in set(cat.tracks.loc[found, "artist_id"])
     seed = index.search("starboy the weeknd", 1)[0]
     assert not cat.tracks.loc[[r.track for r in recommend(cat, [seed], n=30, other_artists=True)], "artist"].str.contains("Weeknd").any()
+
+
+def test_paths_stay_short(cat, sample):
+    known = [int(i) for i in cat.tracks[~cat.tracks["festive"]].nlargest(400, "users").index[::25]]
+    for a, b in zip(known, known[1:]):
+        steps = path(cat, a, b)
+        assert 3 <= len(steps) <= 8 and len(set(steps)) == len(steps)
+        assert all(y in cat.neighbors[x] for x, y in zip(steps, steps[1:]))

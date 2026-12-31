@@ -5,7 +5,7 @@ from html import escape
 
 import streamlit as st
 
-from ..recommend import path
+from ..recommend import link, path
 from . import parts
 
 
@@ -43,9 +43,14 @@ def render(cat, index) -> None:
     for k, i in enumerate(steps):
         t = cat.tracks.loc[i]
         after = cat.tracks.at[steps[min(k + 1, len(steps) - 1)], "color"]
+        together = ""
+        if k + 1 < len(steps):
+            lit, total = parts.odds(link(cat, i, steps[k + 1])[1] / t["users"])
+            verb = "écoute" if lit == 1 else "écoutent"
+            together = f'<div class="hop"><b>{lit} sur {total}</b> {verb} aussi le suivant</div>'
         items.append(f'<li style="--c:{t["color"]};--n:{after};--w:{k * 140}ms"><i>{k + 1}</i><div><div class="t">{escape(t["title"])}</div>'
                      f'<div class="a">{escape(t["artist"])}</div><details><summary>Écouter</summary>'
-                     f'{parts.listen_links(t["title"], t["artist"])}</details></div></li>')
+                     f'{parts.listen_links(t["title"], t["artist"])}</details>{together}</div></li>')
     st.html('<ol class="line">' + "".join(items) + "</ol>")
     with st.expander("Copier la liste", icon=":material/content_copy:"):
         st.code("\n".join(parts.label(cat, i).replace(" — ", " - ") for i in steps), language=None, wrap_lines=True)
