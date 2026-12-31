@@ -1,0 +1,31 @@
+[server]
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[theme]
+base = "dark"
+primaryColor = "#FF7A62"
+backgroundColor = "#15121F"
+secondaryBackgroundColor = "#211C30"
+textColor = "#F6F0E8"
+linkColor = "#FFB86B"
+borderColor = "#3A3350"
+baseRadius = "0.75rem"
+font = "'Instrument Sans', sans-serif"
+headingFont = "'Bricolage Grotesque', sans-serif"
+
+[[theme.fontFaces]]
+family = "Instrument Sans"
+url = "app/static/fonts/instrument-sans-latin-wght-normal.woff2"
+weight = "400 700"
+
+[[theme.fontFaces]]
+family = "Bricolage Grotesque"
+url = "app/static/fonts/bricolage-grotesque-latin-wght-normal.woff2"
+weight = "200 800"

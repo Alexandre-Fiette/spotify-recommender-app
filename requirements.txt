@@ -1,4 +1,6 @@
-streamlit
-pandas
-scikit-learn
-plotly
+streamlit==1.69.0
+pandas==3.1.2
+numpy==2.5.5
+plotly==7.3.0
+pyarrow==26.0.1
+rapidfuzz==4.0.1
